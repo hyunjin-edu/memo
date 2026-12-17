@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메모 홈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* 디자인 토큰 (Figma 변수 이름 그대로) */
+  :root {
+    --color-primary: #3182f6;
+    --surface-page: #f2f4f6;
+    --surface-card: #ffffff;
+    --text-primary: #191f28;
+    --text-secondary: #4e5968;
+    --text-muted: #8b95a1;
+    --text-on-primary: #ffffff;
+    --label-blue-soft: #e8f3ff;
+    --label-green-soft: #e3f8ec;
+    --label-orange-soft: #fff1e5;
+    --label-pink-soft: #ffeaf1;
+
+    --space-4: 4px;
+    --space-8: 8px;
+    --space-12: 12px;
+    --space-16: 16px;
+    --space-20: 20px;
+    --space-24: 24px;
+    --space-34: 34px;
+    --space-64: 64px;
+
+    --radius-sm: 12px;
+    --radius-md: 16px;
+    --radius-xl: 24px;
+    --radius-full: 999px;
+  }
+
+  /* 텍스트 스타일 */
+  .t-heading-xl { font-size: 28px; font-weight: 700; line-height: 38px; letter-spacing: -0.8px; }
+  .t-title-md   { font-size: 17px; font-weight: 700; line-height: 24px; letter-spacing: -0.3px; }
+  .t-button-md  { font-size: 17px; font-weight: 700; line-height: 24px; letter-spacing: -0.2px; }
+  .t-label-md   { font-size: 15px; font-weight: 700; line-height: 22px; letter-spacing: -0.2px; }
+  .t-caption-md { font-size: 15px; font-weight: 500; line-height: 22px; letter-spacing: -0.2px; }
+  .t-caption-sm { font-size: 13px; font-weight: 500; line-height: 18px; letter-spacing: 0; }
+  .t-body-sm    { font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: -0.1px; }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--surface-page); }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text-primary);
+    background: var(--surface-page);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  ul { list-style: none; }
+  [hidden] { display: none !important; }
+
+  /* 화면: 위 64 / 좌우 16 / 아래 34, 간격 16 */
+  .home {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    min-height: max(844px, 100dvh);
+    margin: 0 auto;
+    padding: var(--space-64) var(--space-16) var(--space-34);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+  .main { flex: 1; display: flex; flex-direction: column; gap: var(--space-16); }
+
+  /* Header */
+  .header { display: flex; flex-direction: column; gap: var(--space-8); padding: 0 var(--space-8); }
+  .header__date { color: var(--text-muted); }
+  .header__title em { font-style: normal; color: var(--color-primary); }
+
+  /* Chip / Filter */
+  .filter { display: flex; align-items: flex-start; gap: var(--space-8); padding: 0 var(--space-4); }
+  .chip {
+    height: 36px; padding: 0 var(--space-16);
+    display: flex; align-items: center; white-space: nowrap;
+    border-radius: var(--radius-full);
+    background: var(--surface-card);
+    color: var(--text-secondary);
+  }
+  .chip[aria-pressed="true"] { background: var(--color-primary); color: var(--text-on-primary); }
+
+  /* Card (Content/Pinned, Content/Recent) */
+  .card {
+    display: flex; flex-direction: column;
+    padding: var(--space-8) 0;
+    background: var(--surface-card);
+    border-radius: var(--radius-xl);
+  }
+
+  /* Card/Header */
+  .card-header {
+    height: 40px;
+    display: flex; align-items: center; gap: var(--space-4);
+    padding: var(--space-12) var(--space-16) var(--space-4) var(--space-20);
+  }
+  .card-header__title { flex: 1; min-width: 0; }
+  .card-header__pin, .card-header__chevron { width: 16px; height: 16px; flex: none; display: block; }
+  .card-header__action { display: flex; align-items: center; gap: var(--space-4); color: var(--text-muted); white-space: nowrap; }
+
+  /* Memo/Item */
+  .memo-item {
+    min-height: 72px;
+    display: flex; align-items: center; gap: var(--space-16);
+    padding: var(--space-12) var(--space-20);
+  }
+  .memo-item__tile {
+    flex: none; width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: var(--radius-sm);
+  }
+  .memo-item__tile img { width: 22px; height: 22px; display: block; }
+  .memo-item[data-label="blue"] .memo-item__tile { background: var(--label-blue-soft); }
+  .memo-item[data-label="green"] .memo-item__tile { background: var(--label-green-soft); }
+  .memo-item[data-label="orange"] .memo-item__tile { background: var(--label-orange-soft); }
+  .memo-item[data-label="pink"] .memo-item__tile { background: var(--label-pink-soft); }
+  .memo-item__content { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-4); }
+  .memo-item__title { color: var(--text-primary); }
+  .memo-item__preview {
+    color: var(--text-secondary);
+    display: -webkit-box; -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3; line-clamp: 3; /* 미리보기는 3줄까지, 넘치면 말줄임 */
+    overflow: hidden; overflow-wrap: anywhere;
+  }
+  .memo-item__date { flex: none; color: var(--text-muted); white-space: nowrap; }
+
+  /* Button/Primary: 화면 아래에 가로로 꽉 차게, 스크롤돼도 붙어 있음 */
+  .btn-primary {
+    position: sticky; bottom: var(--space-34);
+    height: 56px; padding: 0 var(--space-24);
+    display: flex; align-items: center; justify-content: center; gap: var(--space-8);
+    border-radius: var(--radius-md);
+    background: var(--color-primary);
+    color: var(--text-on-primary);
+  }
+  .btn-primary img { width: 20px; height: 20px; display: block; }
+</style>
+</head>
+<body>
+<div class="home">
+  <main class="main">
+    <header class="header">
+      <p class="header__date t-caption-md">10월 30일 금요일</p>
+      <h1 class="header__title t-heading-xl">오늘까지 메모를<br><em>128개</em> 남겼어요</h1>
+    </header>
+
+    <nav class="filter" aria-label="메모 분류">
+      <button class="chip t-label-md" type="button" data-filter="all" aria-pressed="true">전체</button>
+      <button class="chip t-label-md" type="button" data-filter="work" aria-pressed="false">업무</button>
+      <button class="chip t-label-md" type="button" data-filter="personal" aria-pressed="false">개인</button>
+      <button class="chip t-label-md" type="button" data-filter="idea" aria-pressed="false">아이디어</button>
+    </nav>
+
+    <section class="card" aria-labelledby="pinned-title">
+      <div class="card-header">
+        <img class="card-header__pin" src="assets/pin.svg" alt="" width="16" height="16">
+        <h2 id="pinned-title" class="card-header__title t-label-md">고정한 메모</h2>
+      </div>
+      <ul>
+        <li data-category="work">
+          <a class="memo-item" data-label="blue" href="#">
+            <span class="memo-item__tile"><img src="assets/note-blue.svg" alt="" width="22" height="22"></span>
+            <span class="memo-item__content">
+              <span class="memo-item__title t-title-md">디자인 리뷰 회의록</span>
+              <span class="memo-item__preview t-body-sm">검수 기준과 다음 할 일 정리. 시안과 어긋난 간격과 색을 표로 모으고, 담당자별로 이번 주 안에 고칠 항목을 나눠 적었다.</span>
+            </span>
+            <span class="memo-item__date t-caption-sm">오늘</span>
+          </a>
+        </li>
+        <li data-category="personal">
+          <a class="memo-item" data-label="green" href="#">
+            <span class="memo-item__tile"><img src="assets/note-green.svg" alt="" width="22" height="22"></span>
+            <span class="memo-item__content">
+              <span class="memo-item__title t-title-md">주말 등산 준비</span>
+              <span class="memo-item__preview t-body-sm">물 두 병, 간식, 바람막이 챙기기. 토요일 아침 7시에 출발하니 등산화 끈과 배터리도 확인하고 전날 밤에 가방을 싸 둔다.</span>
+            </span>
+            <span class="memo-item__date t-caption-sm">어제</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card" aria-labelledby="recent-title">
+      <div class="card-header">
+        <h2 id="recent-title" class="card-header__title t-label-md">최근 메모</h2>
+        <a class="card-header__action t-caption-md" href="#">전체 보기
+          <img class="card-header__chevron" src="assets/chevron-right.svg" alt="" width="16" height="16">
+        </a>
+      </div>
+      <ul>
+        <li data-category="personal">
+          <a class="memo-item" data-label="pink" href="#">
+            <span class="memo-item__tile"><img src="assets/note-pink.svg" alt="" width="22" height="22"></span>
+            <span class="memo-item__content">
+              <span class="memo-item__title t-title-md">장보기 목록</span>
+              <span class="memo-item__preview t-body-sm">우유, 계란, 사과, 커피 원두. 퇴근길에 마트에 들러 사고, 계란은 한 판으로 사서 이번 주 아침 식사에 쓸 예정이다.</span>
+            </span>
+            <span class="memo-item__date t-caption-sm">오늘</span>
+          </a>
+        </li>
+        <li data-category="idea">
+          <a class="memo-item" data-label="orange" href="#">
+            <span class="memo-item__tile"><img src="assets/note-orange.svg" alt="" width="22" height="22"></span>
+            <span class="memo-item__content">
+              <span class="memo-item__title t-title-md">앱 아이콘 아이디어</span>
+              <span class="memo-item__preview t-body-sm">메모지 모서리가 접힌 모양. 접힌 모서리를 살짝 보여 주면 종이 느낌이 나고, 색은 앱의 파란색을 쓰는 방향으로 더 그려 본다.</span>
+            </span>
+            <span class="memo-item__date t-caption-sm">오늘</span>
+          </a>
+        </li>
+        <li data-category="personal">
+          <a class="memo-item" data-label="green" href="#">
+            <span class="memo-item__tile"><img src="assets/note-green.svg" alt="" width="22" height="22"></span>
+            <span class="memo-item__content">
+              <span class="memo-item__title t-title-md">읽을 책</span>
+              <span class="memo-item__preview t-body-sm">디자인 시스템 책 두 권. 컴포넌트와 토큰 이름 짓는 법을 다룬 책부터 읽고, 읽은 뒤에는 핵심만 메모로 남겨 팀에 공유한다.</span>
+            </span>
+            <span class="memo-item__date t-caption-sm">어제</span>
+          </a>
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <button class="btn-primary t-button-md" type="button">
+    <img src="assets/plus.svg" alt="" width="20" height="20">
+    새 메모 쓰기
+  </button>
+</div>
+
+<script>
+  // Chip: 누르면 그 분류의 메모만 보인다. (분류는 data-category 로 지정)
+  var chips = document.querySelectorAll('.chip');
+  var cards = document.querySelectorAll('.card');
+  chips.forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      var filter = chip.dataset.filter;
+      chips.forEach(function (c) { c.setAttribute('aria-pressed', String(c === chip)); });
+      cards.forEach(function (card) {
+        var visible = 0;
+        card.querySelectorAll('li').forEach(function (li) {
+          var show = filter === 'all' || li.dataset.category === filter;
+          li.hidden = !show;
+          if (show) visible++;
+        });
+        card.hidden = visible === 0;
+      });
+    });
+  });
+</script>
+</body>
+</html>

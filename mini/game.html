@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>이모지 짝 맞추기</title>
+<style>
+  :root {
+    --accent: #f26b21;
+    --accent-dark: #d9560f;
+    --ink: #231a14;
+    --muted: #7a6a5f;
+    --bg: #fffaf5;
+    --line: #f1e4d8;
+    --tint: #ffe9d6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    color: var(--ink);
+    background: radial-gradient(ellipse at top, var(--tint) 0%, var(--bg) 65%) no-repeat, var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 16px;
+  }
+  h1 { font-size: 36px; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .sub { color: var(--muted); margin-bottom: 32px; }
+  .stats { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; justify-content: center; }
+  .stat {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 22px; text-align: center; min-width: 96px;
+  }
+  .stat small { display: block; color: var(--muted); font-size: 12px; }
+  .stat b { font-size: 20px; color: var(--accent); }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    width: min(100%, 440px);
+  }
+  .card {
+    aspect-ratio: 1;
+    perspective: 600px;
+    background: none; border: none; cursor: pointer;
+  }
+  .inner {
+    position: relative; width: 100%; height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .4s;
+  }
+  .card.open .inner, .card.matched .inner { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 16px;
+    backface-visibility: hidden;
+    font-size: clamp(30px, 9vw, 46px);
+  }
+  .back { background: var(--accent); color: #fff; font-weight: 700; box-shadow: 0 4px 0 var(--accent-dark); }
+  .card:hover .back { background: var(--accent-dark); }
+  .front { background: #fff; border: 2px solid var(--line); transform: rotateY(180deg); }
+  .card.matched .front { background: var(--tint); border-color: var(--accent); }
+  .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 16px; }
+
+  .board.big { gap: 8px; width: min(100%, 520px); }
+  .board.big .face { font-size: clamp(18px, 5.5vw, 30px); border-radius: 10px; }
+  .levels { display: flex; gap: 8px; margin-bottom: 24px; }
+  .level {
+    background: #fff; color: var(--ink); border: 1px solid var(--line); cursor: pointer;
+    font-size: 15px; font-weight: 600; padding: 8px 20px; border-radius: 999px;
+  }
+  .level.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn {
+    margin-top: 32px;
+    background: var(--accent); color: #fff; border: none; cursor: pointer;
+    font-size: 17px; font-weight: 600; padding: 14px 32px; border-radius: 999px;
+    transition: background .15s;
+  }
+  .btn:hover { background: var(--accent-dark); }
+  .actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .btn.ghost { background: #fff; color: var(--accent-dark); border: 1px solid var(--line); }
+  .btn.ghost:hover { background: var(--tint); }
+
+  .win {
+    display: none; margin-top: 24px; padding: 16px 28px;
+    background: var(--tint); border: 1px solid var(--accent); border-radius: 14px;
+    text-align: center; font-weight: 600;
+  }
+  .win.show { display: block; }
+</style>
+</head>
+<body>
+
+<h1>이모지 짝 맞추기</h1>
+<p class="sub">같은 이모지 두 장을 찾아 보세요</p>
+
+<div class="levels" id="levels">
+  <button class="level" data-cols="4" data-pairs="6">4×3</button>
+  <button class="level active" data-cols="4" data-pairs="8">4×4</button>
+  <button class="level" data-cols="6" data-pairs="18">6×6</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><small>점수</small><b id="score">0</b></div>
+  <div class="stat"><small>콤보</small><b id="combo">0</b></div>
+  <div class="stat"><small>시도</small><b id="moves">0</b></div>
+  <div class="stat"><small>시간</small><b id="time">0</b>초</div>
+  <div class="stat"><small>최고 점수</small><b id="best">-</b></div>
+</div>
+
+<div class="board" id="board"></div>
+<div class="win" id="win" aria-live="polite"></div>
+<div class="actions">
+  <button class="btn" id="restart">다시 시작</button>
+  <button class="btn ghost" id="sound" aria-pressed="true">🔊 소리 켜짐</button>
+</div>
+
+<script>
+  const EMOJIS = ['🍊', '🔥', '🌻', '🦊', '🍯', '🌅', '🧡', '🥕', '🍂', '🌶️', '🦁', '🍑', '☀️', '🏀', '🧀', '🍁', '🐯', '🥭'];
+  let cols = 4, pairs = 8;
+
+  // ---- 사운드 (Web Audio API로 직접 합성, 외부 파일 없음) ----
+  let actx = null, muted = false, bgmTimer = null, bgmStep = 0;
+  try { muted = localStorage.getItem('emojiMuted') === '1'; } catch (e) {}
+  const BGM_NOTES = [523, 659, 784, 659, 587, 698, 880, 698, 523, 659, 784, 1047, 880, 784, 659, 587];
+
+  function ac() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    return actx;
+  }
+  function tone(freq, delay, dur, type, vol) {
+    const c = ac(), t = c.currentTime + delay;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t); o.stop(t + dur + 0.05);
+  }
+  function sfx(name) {
+    if (muted) return;
+    if (name === 'flip') tone(520, 0, 0.09, 'triangle', 0.18);
+    else if (name === 'match') { tone(660, 0, 0.15, 'sine', 0.22); tone(880, 0.1, 0.25, 'sine', 0.22); }
+    else if (name === 'miss') { tone(260, 0, 0.18, 'sawtooth', 0.08); tone(200, 0.12, 0.25, 'sawtooth', 0.08); }
+    else if (name === 'win') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.14, 0.4, 'triangle', 0.22));
+  }
+  function startBgm() {
+    if (muted || bgmTimer) return;
+    bgmTimer = setInterval(() => {
+      tone(BGM_NOTES[bgmStep % BGM_NOTES.length], 0.02, 0.4, 'sine', 0.05);
+      if (bgmStep % 4 === 0) tone(BGM_NOTES[bgmStep % BGM_NOTES.length] / 2, 0.02, 0.6, 'triangle', 0.04);
+      bgmStep++;
+    }, 340);
+  }
+  function stopBgm() { clearInterval(bgmTimer); bgmTimer = null; }
+  function updateSoundBtn() {
+    const b = document.getElementById('sound');
+    b.textContent = muted ? '🔇 소리 꺼짐' : '🔊 소리 켜짐';
+    b.setAttribute('aria-pressed', String(!muted));
+  }
+  const board = document.getElementById('board');
+  const movesEl = document.getElementById('moves');
+  const timeEl = document.getElementById('time');
+  const bestEl = document.getElementById('best');
+  const winEl = document.getElementById('win');
+
+  const scoreEl = document.getElementById('score');
+  const comboEl = document.getElementById('combo');
+  let first = null, lock = false, moves = 0, matched = 0, seconds = 0, timer = null;
+  let score = 0, combo = 0;
+
+  // 점수 체계
+  // - 짝 맞춤: +100, 연속(콤보)마다 +50씩 가산 (2연속 +150, 3연속 +200 …)
+  // - 틀림: -10 (0점 아래로는 내려가지 않음), 콤보 초기화
+  // - 완료 보너스: 시간 보너스 = (쌍 수 × 5초 − 걸린 시간) × 10, 시도 보너스 = (쌍 수 × 2 − 시도) × 30 (각각 0 이상)
+  function setScore(v) { score = Math.max(0, v); scoreEl.textContent = score; }
+  function setCombo(v) { combo = v; comboEl.textContent = v; }
+
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function bestKey() { return 'emojiBestScore-' + cols + 'x' + (pairs * 2 / cols); }
+
+  function loadBest() {
+    let v = null;
+    try { v = localStorage.getItem(bestKey()); } catch (e) {}
+    bestEl.textContent = v ? v + '점' : '-';
+    return v ? Number(v) : null;
+  }
+
+  function start() {
+    clearInterval(timer);
+    timer = null;
+    stopBgm();
+    first = null; lock = false; moves = 0; matched = 0; seconds = 0;
+    movesEl.textContent = 0; timeEl.textContent = 0;
+    setScore(0); setCombo(0);
+    winEl.classList.remove('show');
+    loadBest();
+    board.innerHTML = '';
+    board.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+    board.classList.toggle('big', cols === 6);
+    const set = EMOJIS.slice(0, pairs);
+    shuffle([...set, ...set]).forEach(emoji => {
+      const card = document.createElement('button');
+      card.className = 'card';
+      card.dataset.emoji = emoji;
+      card.setAttribute('aria-label', '카드');
+      card.innerHTML = '<div class="inner"><div class="face back">?</div><div class="face front">' + emoji + '</div></div>';
+      card.addEventListener('click', () => flip(card));
+      board.appendChild(card);
+    });
+  }
+
+  function flip(card) {
+    if (lock || card === first || card.classList.contains('matched')) return;
+    if (!timer) timer = setInterval(() => { seconds++; timeEl.textContent = seconds; }, 1000);
+    card.classList.add('open');
+    sfx('flip');
+    startBgm();
+    if (!first) { first = card; return; }
+
+    moves++;
+    movesEl.textContent = moves;
+    lock = true;
+    if (first.dataset.emoji === card.dataset.emoji) {
+      first.classList.replace('open', 'matched');
+      card.classList.replace('open', 'matched');
+      first = null; lock = false;
+      sfx('match');
+      setCombo(combo + 1);
+      setScore(score + 100 + 50 * (combo - 1));
+      if (++matched === pairs) finish();
+    } else {
+      const a = first;
+      first = null;
+      setCombo(0);
+      setScore(score - 10);
+      setTimeout(() => sfx('miss'), 350);
+      setTimeout(() => {
+        a.classList.remove('open');
+        card.classList.remove('open');
+        lock = false;
+      }, 800);
+    }
+  }
+
+  function finish() {
+    clearInterval(timer);
+    stopBgm();
+    setTimeout(() => sfx('win'), 300);
+    const best = loadBest();
+    const timeBonus = Math.max(0, (pairs * 5 - seconds) * 10);
+    const moveBonus = Math.max(0, (pairs * 2 - moves) * 30);
+    setScore(score + timeBonus + moveBonus);
+    let msg = '🎉 완료! ' + moves + '번, ' + seconds + '초 · 시간 보너스 +' + timeBonus +
+      ', 시도 보너스 +' + moveBonus + ' → 최종 ' + score + '점.';
+    if (best === null || score > best) {
+      try { localStorage.setItem(bestKey(), score); } catch (e) {}
+      msg += ' 신기록!';
+      loadBest();
+    }
+    winEl.textContent = msg;
+    winEl.classList.add('show');
+  }
+
+  document.getElementById('levels').addEventListener('click', e => {
+    const btn = e.target.closest('.level');
+    if (!btn) return;
+    document.querySelectorAll('.level').forEach(b => b.classList.toggle('active', b === btn));
+    cols = Number(btn.dataset.cols);
+    pairs = Number(btn.dataset.pairs);
+    start();
+  });
+  document.getElementById('sound').addEventListener('click', () => {
+    muted = !muted;
+    try { localStorage.setItem('emojiMuted', muted ? '1' : '0'); } catch (e) {}
+    if (muted) stopBgm(); else if (timer) startBgm();
+    updateSoundBtn();
+  });
+  updateSoundBtn();
+  document.getElementById('restart').addEventListener('click', start);
+  start();
+</script>
+</body>
+</html>

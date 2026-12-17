@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메모 - 홈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #e5e8eb; font-family: 'Noto Sans KR', sans-serif; display: flex; justify-content: center; }
+  .screen { width: 390px; min-height: 844px; background: #f2f4f6; padding: 64px 16px 34px; }
+  .date { padding-left: 8px; font-size: 15px; line-height: 22px; font-weight: 500; color: #8b95a1; letter-spacing: -0.2px; }
+  h1 { padding-left: 8px; margin-top: 8px; font-size: 28px; line-height: 38px; font-weight: 700; color: #191f28; letter-spacing: -0.8px; }
+  h1 em { font-style: normal; color: #3182f6; }
+  .chips { display: flex; gap: 8px; margin: 16px 0 16px 4px; }
+  .chip { height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: #fff; color: #4e5968; font: 700 15px 'Noto Sans KR', sans-serif; letter-spacing: -0.2px; cursor: pointer; }
+  .chip.active { background: #3182f6; color: #fff; }
+  .card { background: #fff; border-radius: 24px; padding: 21px 20px 14px; margin-bottom: 16px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; height: 22px; margin-bottom: 17px; font-size: 15px; font-weight: 700; color: #191f28; letter-spacing: -0.2px; }
+  .card-head .title { display: flex; align-items: center; gap: 4px; }
+  .card-head img { width: 16px; height: 16px; display: block; }
+  .more { display: flex; align-items: center; gap: 4px; font-weight: 500; color: #8b95a1; background: none; border: 0; font-family: inherit; font-size: 15px; cursor: pointer; letter-spacing: -0.2px; }
+  .item { display: flex; align-items: flex-start; padding: 12px 0; gap: 16px; cursor: pointer; }
+  .icon { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; }
+  .icon img { width: 22px; height: 22px; }
+  .blue { background: #e8f3ff; } .green { background: #e3f8ec; } .pink { background: #ffeaf1; } .orange { background: #fff1e5; }
+  .text { flex: 1; min-width: 0; }
+  .text b { display: block; font-size: 17px; line-height: 24px; font-weight: 700; color: #191f28; letter-spacing: -0.3px; }
+  .text span { font-size: 14px; line-height: 20px; color: #4e5968; letter-spacing: -0.1px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .when { padding-top: 3px; font-size: 13px; font-weight: 500; color: #8b95a1; }
+  .cta { width: 100%; height: 56px; margin-top: 12px; border: 0; border-radius: 16px; background: #3182f6; color: #fff; font: 700 17px 'Noto Sans KR', sans-serif; letter-spacing: -0.2px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+  .cta:active { background: #1b64da; }
+  .cta img { width: 20px; height: 20px; }
+</style>
+</head>
+<body>
+<main class="screen">
+  <p class="date" id="date">10월 30일 금요일</p>
+  <h1>오늘까지 메모를<br><em>128개</em> 남겼어요</h1>
+
+  <div class="chips">
+    <button class="chip active">전체</button>
+    <button class="chip">업무</button>
+    <button class="chip">개인</button>
+    <button class="chip">아이디어</button>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><span class="title"><img src="assets/pin.svg" alt="">고정한 메모</span></div>
+    <div class="item"><div class="icon blue"><img src="assets/doc-blue.svg" alt=""></div><div class="text"><b>디자인 리뷰 회의록</b><span>검수 기준과 다음 할 일 정리<br>1. 간격과 폰트 크기 재확인<br>2. 금요일까지 수정본 공유</span></div><div class="when">오늘</div></div>
+    <div class="item"><div class="icon green"><img src="assets/doc-green.svg" alt=""></div><div class="text"><b>주말 등산 준비</b><span>물 두 병, 간식, 바람막이 챙기기<br>토요일 아침 7시 출발<br>등산화 끈 점검하기</span></div><div class="when">어제</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span>최근 메모</span><button class="more">전체 보기 <img src="assets/chevron.svg" alt="" width="16" height="16"></button></div>
+    <div class="item"><div class="icon pink"><img src="assets/doc-pink.svg" alt=""></div><div class="text"><b>장보기 목록</b><span>우유, 계란, 사과, 커피 원두<br>세제와 휴지 떨어짐<br>퇴근길에 마트 들르기</span></div><div class="when">오늘</div></div>
+    <div class="item"><div class="icon orange"><img src="assets/doc-orange.svg" alt=""></div><div class="text"><b>앱 아이콘 아이디어</b><span>메모지 모서리가 접힌 모양<br>메인 컬러는 파란색으로<br>심플한 형태로 여러 안 스케치</span></div><div class="when">오늘</div></div>
+    <div class="item"><div class="icon green"><img src="assets/doc-green.svg" alt=""></div><div class="text"><b>읽을 책</b><span>디자인 시스템 책 두 권<br>타이포그래피 입문서 한 권<br>이번 달 안에 한 권 끝내기</span></div><div class="when">어제</div></div>
+  </section>
+
+  <button class="cta"><img src="assets/plus.svg" alt="">새 메모 쓰기</button>
+</main>
+<script>
+  document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --color-primary: #3182f6;
+  --text-primary: #191f28;
+  --text-secondary: #4e5968;
+  --text-muted: #8b95a1;
+  --text-on-primary: #ffffff;
+  --surface-page: #f2f4f6;
+  --surface-card: #ffffff;
+  --border-default: #e5e8eb;
+  --label-blue: #3182f6;
+  --label-blue-soft: #e8f3ff;
+  --label-green: #12a150;
+  --label-green-soft: #e3f8ec;
+  --label-pink: #e5397a;
+  --label-pink-soft: #ffeaf1;
+  --label-orange: #f76808;
+  --label-orange-soft: #fff1e5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --text-primary: #f2f4f6;
+    --text-secondary: #b0b8c1;
+    --text-muted: #8b95a1;
+    --surface-page: #17171c;
+    --surface-card: #202027;
+    --border-default: #33333b;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-noto-sans-kr), sans-serif;
+  --color-primary: var(--color-primary);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-text-on-primary: var(--text-on-primary);
+  --color-surface-page: var(--surface-page);
+  --color-surface-card: var(--surface-card);
+  --color-border-default: var(--border-default);
+  --color-label-blue: var(--label-blue);
+  --color-label-green: var(--label-green);
+  --color-label-pink: var(--label-pink);
+  --color-label-orange: var(--label-orange);
+  --color-label-blue-soft: var(--label-blue-soft);
+  --color-label-green-soft: var(--label-green-soft);
+  --color-label-pink-soft: var(--label-pink-soft);
+  --color-label-orange-soft: var(--label-orange-soft);
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-xl: 24px;
+}
+
+/* 텍스트 스타일 (상세 화면 전용: heading/lg, title/lg, body/md 포함) (Noto Sans KR) */
+@utility text-heading-xl { font-weight: 700; font-size: 28px; line-height: 38px; letter-spacing: -0.8px; }
+@utility text-title-md { font-weight: 700; font-size: 17px; line-height: 24px; letter-spacing: -0.3px; }
+@utility text-button-md { font-weight: 700; font-size: 17px; line-height: 24px; letter-spacing: -0.2px; }
+@utility text-label-md { font-weight: 700; font-size: 15px; line-height: 22px; letter-spacing: -0.2px; }
+@utility text-caption-md { font-weight: 500; font-size: 15px; line-height: 22px; letter-spacing: -0.2px; }
+@utility text-caption-sm { font-weight: 500; font-size: 13px; line-height: 18px; letter-spacing: 0; }
+@utility text-heading-lg { font-weight: 700; font-size: 26px; line-height: 36px; letter-spacing: -0.8px; }
+@utility text-title-lg { font-weight: 700; font-size: 20px; line-height: 28px; letter-spacing: -0.4px; }
+@utility text-body-md { font-weight: 400; font-size: 16px; line-height: 28px; letter-spacing: -0.2px; }
+@utility text-body-sm { font-weight: 400; font-size: 14px; line-height: 20px; letter-spacing: -0.1px; }
+
+body {
+  background: var(--surface-page);
+  color: var(--text-primary);
+  font-family: var(--font-noto-sans-kr), sans-serif;
+}
+

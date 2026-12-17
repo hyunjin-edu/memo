@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>메모 홈</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --color-primary: #3182f6;
+    --surface-page: #f2f4f6;
+    --surface-card: #ffffff;
+    --text-primary: #191f28;
+    --text-secondary: #4e5968;
+    --text-muted: #8b95a1;
+    --label-blue-soft: #e8f3ff;
+    --label-green-soft: #e3f8ec;
+    --label-orange-soft: #fff1e5;
+    --label-pink-soft: #ffeaf1;
+    --radius-md: 16px;
+    --radius-xl: 24px;
+    --radius-full: 999px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--surface-page); }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text-primary);
+    background: var(--surface-page);
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  .screen {
+    width: 100%;
+    max-width: 390px;
+    min-height: 844px;
+    min-height: max(844px, 100dvh);
+    margin: 0 auto;
+    padding: 64px 16px 34px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Header */
+  .header { padding: 0 8px; display: flex; flex-direction: column; gap: 8px; }
+  .date { font-size: 15px; font-weight: 500; line-height: 22px; letter-spacing: -0.2px; color: var(--text-muted); }
+  .title { font-size: 28px; font-weight: 700; line-height: 38px; letter-spacing: -0.8px; }
+  .title em { font-style: normal; color: var(--color-primary); }
+
+  /* Filter chips */
+  .filter { display: flex; gap: 8px; padding: 0 4px; }
+  .chip {
+    height: 36px; padding: 0 16px;
+    border-radius: var(--radius-full);
+    background: var(--surface-card);
+    color: var(--text-secondary);
+    font-size: 15px; font-weight: 700; line-height: 22px; letter-spacing: -0.2px;
+    display: flex; align-items: center; white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] { background: var(--color-primary); color: #fff; }
+
+  /* Cards */
+  .card {
+    background: var(--surface-card);
+    border-radius: var(--radius-xl);
+    padding: 21px 20px 20px;
+    display: flex; flex-direction: column;
+  }
+  .card-header {
+    display: flex; align-items: center; gap: 4px;
+    height: 22px; margin-bottom: 17px;
+    font-size: 15px; font-weight: 700; line-height: 22px; letter-spacing: -0.2px;
+  }
+  .card-header .icon { width: 16px; height: 16px; display: block; }
+  .card-header .more {
+    margin-left: auto; margin-right: -4px;
+    display: flex; align-items: center; gap: 4px;
+    font-weight: 500; color: var(--text-muted);
+  }
+
+  .memo-list { list-style: none; display: flex; flex-direction: column; gap: 24px; }
+  .memo { display: flex; align-items: center; gap: 16px; }
+  .tile {
+    flex: none; width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tile img { width: 22px; height: 22px; display: block; }
+  .tile--blue { background: var(--label-blue-soft); }
+  .tile--green { background: var(--label-green-soft); }
+  .tile--orange { background: var(--label-orange-soft); }
+  .tile--pink { background: var(--label-pink-soft); }
+  .card-title { font-size: inherit; font-weight: inherit; line-height: inherit; letter-spacing: inherit; }
+  .memo-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .memo-title { font-size: 17px; font-weight: 700; line-height: 24px; letter-spacing: -0.3px; }
+  .memo-preview { font-size: 14px; font-weight: 400; line-height: 20px; letter-spacing: -0.1px; color: var(--text-secondary); }
+  .memo-date { flex: none; font-size: 13px; font-weight: 500; line-height: 18px; color: var(--text-muted); }
+  .memo-title, .memo-preview { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Primary button */
+  .primary {
+    margin-top: auto;
+    height: 56px; border-radius: var(--radius-md);
+    background: var(--color-primary); color: #fff;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    font-size: 17px; font-weight: 700; line-height: 24px; letter-spacing: -0.2px;
+  }
+  .primary img { width: 20px; height: 20px; display: block; }
+</style>
+</head>
+<body>
+<main class="screen">
+  <header class="header">
+    <p class="date">10월 30일 금요일</p>
+    <h1 class="title">오늘까지 메모를<br><em>128개</em> 남겼어요</h1>
+  </header>
+
+  <nav class="filter" aria-label="메모 필터">
+    <button class="chip" type="button" aria-pressed="true">전체</button>
+    <button class="chip" type="button" aria-pressed="false">업무</button>
+    <button class="chip" type="button" aria-pressed="false">개인</button>
+    <button class="chip" type="button" aria-pressed="false">아이디어</button>
+  </nav>
+
+  <section class="card" aria-labelledby="pinned-title">
+    <div class="card-header">
+      <img class="icon" src="assets/pin.svg" alt="" width="16" height="16">
+      <h2 id="pinned-title" class="card-title">고정한 메모</h2>
+    </div>
+    <ul class="memo-list">
+      <li class="memo">
+        <span class="tile tile--blue"><img src="assets/note-blue.svg" alt="" width="22" height="22"></span>
+        <div class="memo-body">
+          <p class="memo-title">디자인 리뷰 회의록</p>
+          <p class="memo-preview">검수 기준과 다음 할 일 정리</p>
+        </div>
+        <span class="memo-date">오늘</span>
+      </li>
+      <li class="memo">
+        <span class="tile tile--green"><img src="assets/note-green.svg" alt="" width="22" height="22"></span>
+        <div class="memo-body">
+          <p class="memo-title">주말 등산 준비</p>
+          <p class="memo-preview">물 두 병, 간식, 바람막이 챙기기</p>
+        </div>
+        <span class="memo-date">어제</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="recent-title">
+    <div class="card-header">
+      <h2 id="recent-title" class="card-title">최근 메모</h2>
+      <button class="more" type="button">전체 보기
+        <img class="icon" src="assets/chevron-right.svg" alt="" width="16" height="16">
+      </button>
+    </div>
+    <ul class="memo-list">
+      <li class="memo">
+        <span class="tile tile--pink"><img src="assets/note-pink.svg" alt="" width="22" height="22"></span>
+        <div class="memo-body">
+          <p class="memo-title">장보기 목록</p>
+          <p class="memo-preview">우유, 계란, 사과, 커피 원두</p>
+        </div>
+        <span class="memo-date">오늘</span>
+      </li>
+      <li class="memo">
+        <span class="tile tile--orange"><img src="assets/note-orange.svg" alt="" width="22" height="22"></span>
+        <div class="memo-body">
+          <p class="memo-title">앱 아이콘 아이디어</p>
+          <p class="memo-preview">메모지 모서리가 접힌 모양</p>
+        </div>
+        <span class="memo-date">오늘</span>
+      </li>
+      <li class="memo">
+        <span class="tile tile--green"><img src="assets/note-green.svg" alt="" width="22" height="22"></span>
+        <div class="memo-body">
+          <p class="memo-title">읽을 책</p>
+          <p class="memo-preview">디자인 시스템 책 두 권</p>
+        </div>
+        <span class="memo-date">어제</span>
+      </li>
+    </ul>
+  </section>
+
+  <button class="primary" type="button">
+    <img src="assets/plus.svg" alt="" width="20" height="20">
+    새 메모 쓰기
+  </button>
+</main>
+
+<script>
+  document.querySelectorAll('.chip').forEach(function (chip) {
+    chip.addEventListener('click', function () {
+      document.querySelectorAll('.chip').forEach(function (c) {
+        c.setAttribute('aria-pressed', String(c === chip));
+      });
+    });
+  });
+</script>
+</body>
+</html>
