@@ -2,7 +2,14 @@ export type Category = "업무" | "개인" | "아이디어";
 export type MemoColor = "blue" | "green" | "pink" | "orange";
 
 export type Span = { text: string; bold?: boolean };
+/** 손글씨 한 획. d는 SVG path, color는 "ink"(글자색을 따라감) 또는 #hex. */
+export type Stroke = { d: string; color: string; size: number };
+export const DRAWING_W = 342;
+export const DRAWING_H = 260;
+export const PEN_COLORS = ["ink", "#3182f6", "#e5397a", "#f76808", "#12a150"];
+
 export type Block =
+  | { type: "drawing"; strokes: Stroke[] }
   | { type: "h2" | "h3"; text: string }
   | { type: "p"; spans: Span[] }
   | { type: "list"; items: string[] };

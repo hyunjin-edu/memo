@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { DrawingView } from "@/components/DrawingPad";
 import { deleteMemo, setPinned } from "@/lib/memo-db";
 import { CATEGORY_BADGE, formatDateTime, formatFooter, type Block, type Memo } from "@/lib/memos";
 
@@ -11,6 +12,8 @@ const DARK_INVERT = "dark:invert";
 
 function renderBlock(block: Block, i: number) {
   switch (block.type) {
+    case "drawing":
+      return <DrawingView key={i} strokes={block.strokes} />;
     case "h2":
       return (
         <h2 key={i} className="text-title-lg text-text-primary">

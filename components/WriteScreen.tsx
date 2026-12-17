@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import DrawingPad from "@/components/DrawingPad";
 import { blocksToHtml, parseBlocks } from "@/lib/editor";
 import {
   CATEGORIES,
@@ -10,6 +11,7 @@ import {
   type Category,
   type Memo,
   type MemoColor,
+  type Stroke,
 } from "@/lib/memos";
 import { fetchMemo, upsertMemo } from "@/lib/memo-db";
 import { clearDraft, loadDraft, saveDraft } from "@/lib/storage";
@@ -44,6 +46,8 @@ export default function WriteScreen({ memoId }: { memoId?: string }) {
   const [error, setError] = useState("");
   const [missing, setMissing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [drawOpen, setDrawOpen] = useState(false);
   const original = useRef<Memo | null>(null);
   const editing = memoId !== undefined;
 
@@ -64,6 +68,11 @@ export default function WriteScreen({ memoId }: { memoId?: string }) {
           setTitle(m.title);
           setCategory(m.category);
           setColor(m.color);
+          const drawing = m.blocks.find((b) => b.type === "drawing");
+          if (drawing?.type === "drawing") {
+            setStrokes(drawing.strokes);
+            setDrawOpen(true);
+          }
           if (editorRef.current) {
             editorRef.current.innerHTML = blocksToHtml(m.blocks);
             setHasBody(!!editorRef.current.textContent?.trim());
@@ -79,6 +88,10 @@ export default function WriteScreen({ memoId }: { memoId?: string }) {
       setTitle(d.title);
       setCategory(d.category);
       setColor(d.color);
+      if (d.strokes?.length) {
+        setStrokes(d.strokes);
+        setDrawOpen(true);
+      }
       if (editorRef.current) {
         editorRef.current.innerHTML = d.html;
         setHasBody(!!editorRef.current.textContent?.trim());
@@ -94,12 +107,12 @@ export default function WriteScreen({ memoId }: { memoId?: string }) {
   // 바뀐 뒤 잠깐 멈추면 쓰던 글을 자동 저장한다.
   useEffect(() => {
     const html = editorRef.current?.innerHTML ?? "";
-    if (editing || (!title.trim() && !hasBody)) return;
+    if (editing || (!title.trim() && !hasBody && !strokes.length)) return;
     const t = setTimeout(() => {
-      if (saveDraft({ title, category, color, html })) setAutoSaved(true);
+      if (saveDraft({ title, category, color, html, strokes })) setAutoSaved(true);
     }, 600);
     return () => clearTimeout(t);
-  }, [editing, title, category, color, hasBody, bodyVersion]);
+  }, [editing, title, category, color, hasBody, bodyVersion, strokes]);
 
   const refreshFmt = useCallback(() => {
     const ed = editorRef.current;
@@ -153,16 +166,23 @@ export default function WriteScreen({ memoId }: { memoId?: string }) {
     setBodyVersion((v) => v + 1);
   };
 
-  const canSave = title.trim() !== "" || hasBody;
+  const canSave = title.trim() !== "" || hasBody || strokes.length > 0;
 
   const save = async () => {
     const ed = editorRef.current;
     if (!ed || !canSave || saving) return;
     const { blocks, chars } = parseBlocks(ed);
+    if (strokes.length) blocks.push({ type: "drawing", strokes });
     const now = Date.now();
     const firstText = blocks
       .map((b) =>
-        b.type === "p" ? b.spans.map((s) => s.text).join("") : b.type === "list" ? b.items.join(", ") : b.text,
+        b.type === "p"
+          ? b.spans.map((s) => s.text).join("")
+          : b.type === "list"
+            ? b.items.join(", ")
+            : b.type === "drawing"
+              ? ""
+              : b.text,
       )
       .find((t) => t.trim());
     const orig = original.current;
@@ -170,7 +190,7 @@ export default function WriteScreen({ memoId }: { memoId?: string }) {
     const memo: Memo = {
       id: orig ? orig.id : `u-${now.toString(36)}${Math.random().toString(36).slice(2, 6)}`,
       title: title.trim() || "제목 없음",
-      summary: (firstText ?? "").trim().slice(0, 40),
+      summary: (firstText ?? (strokes.length ? "손글씨 메모" : "")).trim().slice(0, 40),
       category,
       color,
       pinned: orig ? orig.pinned : false,
@@ -288,6 +308,9 @@ export default function WriteScreen({ memoId }: { memoId?: string }) {
             <button type="button" onMouseDown={keep} onClick={() => run("list")} aria-pressed={fmt.list} className={tool(fmt.list)}>
               목록
             </button>
+            <button type="button" onClick={() => setDrawOpen((v) => !v)} aria-pressed={drawOpen} className={`${tool(drawOpen)} ml-auto`}>
+              손글씨
+            </button>
           </div>
           <hr className="h-px border-0 bg-border-default" />
           <div
@@ -305,6 +328,12 @@ export default function WriteScreen({ memoId }: { memoId?: string }) {
             }}
             className="text-body-md min-h-[200px] px-5 py-4 text-text-secondary outline-none empty:before:text-text-muted empty:before:content-[attr(data-placeholder)] [&_b]:font-bold [&_b]:text-text-primary [&_h2]:text-title-lg [&_h2]:text-text-primary [&_h3]:text-title-md [&_h3]:text-text-primary [&_li]:mt-1 [&_li:first-child]:mt-0 [&>*+*]:mt-2 [&_ul]:list-disc [&_ul]:pl-5"
           />
+          {drawOpen && (
+            <>
+              <hr className="h-px border-0 bg-border-default" />
+              <DrawingPad strokes={strokes} onChange={setStrokes} />
+            </>
+          )}
         </div>
       </div>
 

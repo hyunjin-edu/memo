@@ -84,6 +84,7 @@ const esc = (t: string) =>
 export function blocksToHtml(blocks: Block[]): string {
   return blocks
     .map((b) => {
+      if (b.type === "drawing") return ""; // 손글씨는 본문 에디터 밖에서 따로 다룬다.
       if (b.type === "list")
         return `<ul>${b.items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
       if (b.type !== "p") return `<${b.type}>${esc(b.text)}</${b.type}>`;
