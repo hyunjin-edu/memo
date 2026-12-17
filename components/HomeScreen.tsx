@@ -1,10 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import MemoItem from "@/components/MemoItem";
 import { useMemos } from "@/lib/memo-db";
-import { migrateLocalMemos } from "@/lib/migrate-local";
 import { CATEGORIES, todayLabel, type Category } from "@/lib/memos";
 
 type Filter = "전체" | Category;
@@ -19,12 +18,6 @@ export default function HomeScreen() {
   const pinned = memos.filter((m) => m.pinned && match(m.category));
   const recent = memos.filter((m) => !m.pinned && match(m.category)).slice(0, 5);
 
-  // 예전에 이 브라우저에 저장한 메모가 있으면 한 번만 Supabase로 옮기고 목록을 다시 불러온다.
-  useEffect(() => {
-    migrateLocalMemos()
-      .then((n) => n > 0 && reload())
-      .catch(() => {}); // 실패하면 로컬 데이터가 남아 다음 접속 때 다시 시도한다.
-  }, [reload]);
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-[390px] flex-col pt-16">

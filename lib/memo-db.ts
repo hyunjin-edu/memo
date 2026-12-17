@@ -65,6 +65,18 @@ export async function upsertMemos(memos: Memo[]): Promise<void> {
   if (error) throw error;
 }
 
+/** 메모 한 개를 지운다. 실패하면 던진다. */
+export async function deleteMemo(id: string): Promise<void> {
+  const { error } = await supabase.from("memos").delete().eq("id", id);
+  if (error) throw error;
+}
+
+/** 고정/해제만 바꾼다. 실패하면 던진다. */
+export async function setPinned(id: string, pinned: boolean): Promise<void> {
+  const { error } = await supabase.from("memos").update({ pinned }).eq("id", id);
+  if (error) throw error;
+}
+
 export const upsertMemo = (memo: Memo) => upsertMemos([memo]);
 
 type Loaded<T> = { data: T; loading: boolean; error: boolean; reload: () => void };
