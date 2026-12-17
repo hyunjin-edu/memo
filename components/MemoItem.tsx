@@ -8,10 +8,10 @@ const ICON_STYLE: Record<MemoColor, { bg: string; src: string }> = {
   orange: { bg: "bg-label-orange-soft", src: "/icons/doc-orange.svg" },
 };
 
-export default function MemoItem({ memo }: { memo: Memo }) {
+export default function MemoItem({ memo, className }: { memo: Memo; className?: string }) {
   const icon = ICON_STYLE[memo.color];
   return (
-    <li>
+    <li className={className}>
       <Link
         href={`/memo/${memo.id}`}
         className="flex w-full items-center gap-4 text-left"

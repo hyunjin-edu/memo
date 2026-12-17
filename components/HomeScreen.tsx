@@ -89,14 +89,14 @@ export default function HomeScreen() {
           <section className="rounded-xl bg-surface-card p-5">
             <div className="flex items-center justify-between">
               <h2 className="text-label-md text-text-primary">최근 메모</h2>
-              <button
-                type="button"
+              <Link
+                href="/all"
                 className="text-caption-md flex items-center gap-1 text-text-muted"
               >
                 전체 보기
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/icons/chevron-right.svg" alt="" width={16} height={16} />
-              </button>
+              </Link>
             </div>
             <ul className="mt-4 flex flex-col gap-6">
               {recent.map((m) => (
